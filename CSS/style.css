@@ -3,6 +3,12 @@ body{
     background-color: navy;
 }
 
+h1{
+    color: white;
+    font-family: monospace;
+    text-align: center;
+}
+
 ul, fieldset, legend{
     border: 1px solid ;
     background-color: white;

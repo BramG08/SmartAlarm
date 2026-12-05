@@ -49,7 +49,7 @@ function renderPastAlarms() {
 
     alarms.forEach((alarm) => {
         const listItem = document.createElement("li");
-        listItem.textContent = alarm;
+        listItem.textContent = formatTime(alarm);
         pastAlarmsList.appendChild(listItem);
     });
 
@@ -58,4 +58,11 @@ function renderPastAlarms() {
     pastAlarmContainer.appendChild(pastAlarmsList); 
 }
 
-function
+function formatTime(time) {
+    const [hours, minutes] = time.split(":");
+    const formattedHours = hours.padStart(2, "0");
+    const formattedMinutes = minutes.padStart(2, "0");
+    return `${formattedHours}:${formattedMinutes}`;
+}
+
+renderPastAlarms();
