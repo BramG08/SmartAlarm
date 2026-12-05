@@ -5,7 +5,7 @@ const pastAlarmsListElement = document.getElementById("past-alarms");
 
 newAlarmFormElement.addEventListener("submit", (event) => {
     event.preventDefault();
-    const newAlarm = newAlarmInputElement.value;    
+    const newAlarm = newAlarmInputElement.value;
 
     if (checkAlarmTimeInvalid(newAlarm)) {
         alert("Please enter a valid alarm time in the format HH:MM.");
@@ -19,6 +19,9 @@ newAlarmFormElement.addEventListener("submit", (event) => {
     newAlarmFormElement.reset();
 });
 
+function checkAlarmTimeInvalid(alarmTime) {
+    return !/^([01]\d|2[0-3]):[0-5]\d$/.test(alarmTime);
+}
 
 function  storeNewAlarm(alarmTime) {
     const alarms = getStoredAlarms();
@@ -34,16 +37,17 @@ function getStoredAlarms() {
 
 function renderPastAlarms() {
     const alarms = getStoredAlarms();
+    pastAlarmsListElement.textContent = "";
 
     if (alarms.length === 0) {
-        pastAlarmsListElement.innerHTML = "<li>No past alarms.</li>";
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No past alarms.";
+        pastAlarmsListElement.appendChild(emptyMessage);
         return;
     }
 
-    pastAlarmHeader = document.createElement("h2");
-    pastAlarmHeader.textContent = "Past Alarms";
-
-    pastAlarmContainer.textContent = "";
+    const pastAlarmHeader = document.createElement("h2");
+    pastAlarmHeader.textContent = "Past alarms";
 
     const pastAlarmsList = document.createElement("ul");
 
@@ -54,8 +58,8 @@ function renderPastAlarms() {
     });
 
 
-    pastAlarmContainer.appendChild(pastAlarmHeader);
-    pastAlarmContainer.appendChild(pastAlarmsList); 
+    pastAlarmsListElement.appendChild(pastAlarmHeader);
+    pastAlarmsListElement.appendChild(pastAlarmsList);
 }
 
 function formatTime(time) {
