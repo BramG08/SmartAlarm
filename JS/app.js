@@ -1,4 +1,4 @@
-const newAlarmFormElement = document.getElementsByTagName("form")[0];
+const newAlarmFormElement = document.getElementById("alarm-form");
 const newAlarmInputElement = document.getElementById("alarm-time");
 const STORAGE_KEY = "alarms";
 const pastAlarmsListElement = document.getElementById("past-alarms");
@@ -13,9 +13,8 @@ newAlarmFormElement.addEventListener("submit", (event) => {
     }
 
     storeNewAlarm(newAlarm);
-
     renderPastAlarms();
-
+    alarm.setAlarm(newAlarm);
     newAlarmFormElement.reset();
 });
 
@@ -23,7 +22,7 @@ function checkAlarmTimeInvalid(alarmTime) {
     return !/^([01]\d|2[0-3]):[0-5]\d$/.test(alarmTime);
 }
 
-function  storeNewAlarm(alarmTime) {
+function storeNewAlarm(alarmTime) {
     const alarms = getStoredAlarms();
     alarms.push(alarmTime);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(alarms));
@@ -31,8 +30,14 @@ function  storeNewAlarm(alarmTime) {
 
 function getStoredAlarms() {
     const data = localStorage.getItem(STORAGE_KEY);
-    const alarms = data ? JSON.parse(data) : [];
-    return alarms;
+    if (!data) return [];
+
+    try {
+        const alarms = JSON.parse(data);
+        return Array.isArray(alarms) ? alarms : [];
+    } catch {
+        return [];
+    }
 }
 
 function renderPastAlarms() {
@@ -48,25 +53,20 @@ function renderPastAlarms() {
 
     const pastAlarmHeader = document.createElement("h2");
     pastAlarmHeader.textContent = "Past alarms";
-
     const pastAlarmsList = document.createElement("ul");
 
-    alarms.forEach((alarm) => {
+    alarms.forEach((savedAlarm) => {
         const listItem = document.createElement("li");
-        listItem.textContent = formatTime(alarm);
+        listItem.textContent = formatTime(savedAlarm);
         pastAlarmsList.appendChild(listItem);
     });
 
-
-    pastAlarmsListElement.appendChild(pastAlarmHeader);
-    pastAlarmsListElement.appendChild(pastAlarmsList);
+    pastAlarmsListElement.append(pastAlarmHeader, pastAlarmsList);
 }
 
 function formatTime(time) {
     const [hours, minutes] = time.split(":");
-    const formattedHours = hours.padStart(2, "0");
-    const formattedMinutes = minutes.padStart(2, "0");
-    return `${formattedHours}:${formattedMinutes}`;
+    return `${hours.padStart(2, "0")}:${minutes.padStart(2, "0")}`;
 }
 
 renderPastAlarms();
